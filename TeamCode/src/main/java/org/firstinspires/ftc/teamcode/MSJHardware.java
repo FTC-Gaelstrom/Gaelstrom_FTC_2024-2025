@@ -33,7 +33,7 @@ public class MSJHardware {
         backLeftMotor = hwMap.get(DcMotor.class,"backLeftMotor");
         armMotor = hwMap.get(DcMotor.class,"armMotor"); // Rotating Arm
         slideMotor = hwMap.get(DcMotor.class,"slideMotor");
-        clawServo = hwMap.get(Servo.class, "clawServo");
+        clawServo = hwMap.get(Servo.class, "clawServo"); //4
         wristServo = hwMap.get(Servo.class, "wristServo");
 
         //Set Up Motor Direction

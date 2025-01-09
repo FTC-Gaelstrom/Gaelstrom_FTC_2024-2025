@@ -31,6 +31,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -54,7 +55,7 @@ import com.qualcomm.robotcore.util.Range;
  */
 
 //Push to GH after commit
-@TeleOp(name="Basic: MSJ Linear OpMode", group="Linear Opmode")
+@TeleOp(name="Basic: MSJ Linear OpMode V2", group="Linear Opmode")
 //@Disabled
 public class MSJOpMode extends LinearOpMode {
 
@@ -63,15 +64,31 @@ public class MSJOpMode extends LinearOpMode {
     private ElapsedTime runtime = new ElapsedTime();
 
     private boolean macroToggle = false;
+    public void moveTo(double Position, DcMotor motor, double Speed){
+        // Connor W
+        // Moves to a position in a range of 15 degrees
+        boolean running = true;
+        while (running){
+            double currentPos = motor.getCurrentPosition();
+            if (currentPos > (Position+100)){
+                motor.setPower(-Speed);
+            } else if (currentPos < (Position-100)){
+                motor.setPower(Speed);
+            } else {
+                running = false;
+            }
+        }
+    }
+    // Binded to A
     public void macro() {
+        // ArmMotor and SlideMotor
         if (macroToggle){
             macroToggle = false;
+            moveTo(55,robot.armMotor,0.8);
         } else {
             macroToggle = true;
+            moveTo(135,robot.armMotor,0.8);
         }
-        robot.armMotor.setPower(0); //change
-        robot.wristServo.setPosition(0); //change
-        robot.clawServo.setPosition(0); //change
     }
 
     @Override
@@ -98,6 +115,8 @@ public class MSJOpMode extends LinearOpMode {
                     robot.backLeftMotor.getCurrentPosition(),
                     robot.backRightMotor.getCurrentPosition()
             );
+            telemetry.addData("Macro",macroToggle);
+            telemetry.addData("ArmMotor",robot.armMotor.getCurrentPosition()); //Default:
 
             double frontRightPower;
             double frontLeftPower;
@@ -150,16 +169,17 @@ public class MSJOpMode extends LinearOpMode {
             }
 
             // "Macro" to raise the arm into position with one button press
-            boolean PLACEHOLDER = false; //replace with desired keystroke
-            if (PLACEHOLDER) {
+            if (gamepad2.a) {
                 macro();
             }
-
-            boolean PLACEHOLDER2 = false; //replace with desired keystroke
-            if (PLACEHOLDER2) {
-                //thing
+            if (gamepad2.dpad_up){
+                macroToggle = false; // Set the macro mode to up
+                macro();
             }
-
+            if (gamepad2.dpad_down){
+                macroToggle = true;
+                macro();
+            }
             /*
             if (gamepad2.a){
                 if (count % 2 == 0) {
