@@ -35,6 +35,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import java.util.concurrent.TimeUnit;
 
 /**
  * This file contains an minimal example of a Linear "OpMode". An OpMode is a 'program' that runs in either
@@ -54,52 +55,56 @@ import com.qualcomm.robotcore.util.Range;
  * Gamepad2: Controller
  */
 
-//Push to GH after commit
 @TeleOp(name="Basic: MSJ Linear OpMode V2", group="Linear Opmode")
 //@Disabled
 public class MSJOpMode extends LinearOpMode {
-
+    // W Boilerplate
     MSJHardware robot = new MSJHardware();
+    private final ElapsedTime runtime = new ElapsedTime();
 
-    private ElapsedTime runtime = new ElapsedTime();
+    // Initial encoder values; useful for movement macros
+    // To move to a position:
+    // - determine an offset
+    // - add it to the initial value
+    // - move the motor to that position
+    // private double exampleHardwareInit = 0;
 
-    private boolean macroToggle = false;
-    public void moveTo(double Position, DcMotor motor, double Speed){
-        // Connor W
-        // Moves to a position in a range of 15 degrees
+    // GoalPos, Motor, Speed in god knows what units ... Thanks connor
+    public void moveTo(double Position, DcMotor motor, double Speed) {
         boolean running = true;
-        while (running){
+        // Initial time
+        long startTime = runtime.time(TimeUnit.SECONDS);
+        while (running) {
+            // Position of motor
             double currentPos = motor.getCurrentPosition();
-            if (currentPos > (Position+100)){
+            // 15 degrees of buffer - What the hell? It's 5 now.
+            if (currentPos > (Position + 5)) {
                 motor.setPower(-Speed);
-            } else if (currentPos < (Position-100)){
+            } else if (currentPos < (Position - 5)) {
                 motor.setPower(Speed);
             } else {
+                // If in position, reset
                 running = false;
+            }
+            if ((runtime.time(TimeUnit.SECONDS)-startTime) >= 5) {
+                // If 5+ seconds, reset
+                running = false;
+            }
+            if (!running) {
+                // If the loop is no longer running, stop the motor
+                motor.setPower(0);
             }
         }
     }
-    // Binded to A
-    public void macro() {
-        // ArmMotor and SlideMotor
-        if (macroToggle){
-            macroToggle = false;
-            moveTo(55,robot.armMotor,0.8);
-        } else {
-            macroToggle = true;
-            moveTo(135,robot.armMotor,0.8);
-        }
-    }
+
+    // ALL functions that end with Macro can be fine tuned,
+    // to do so start from the starting position and calculate the offsets -CW
 
     @Override
     public void runOpMode() {
         robot.init(hardwareMap);
-
         telemetry.addData("Status", "Initialized");
         telemetry.update();
-        double pos = 0.5;
-
-        //int count = 0; //unused from previous build
 
         // Most robots need the motor on one side to be reversed to drive forward
         // Reverse the motor that runs backwards when connected directly to the battery
@@ -107,37 +112,33 @@ public class MSJOpMode extends LinearOpMode {
         // Wait for the game to start (driver presses PLAY)
         waitForStart();
         runtime.reset();
-        // run until the end of the match (driver presses STOP)
+
+        // Run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            telemetry.addData("Path0", "Starting at %7d :%7d",
+            /*telemetry.addData("Path0", "Starting at %7d :%7d",
                     robot.frontLeftMotor.getCurrentPosition(),
                     robot.frontRightMotor.getCurrentPosition(),
                     robot.backLeftMotor.getCurrentPosition(),
                     robot.backRightMotor.getCurrentPosition()
-            );
-            telemetry.addData("Macro",macroToggle);
-            telemetry.addData("ArmMotor",robot.armMotor.getCurrentPosition()); //Default:
+            );*/
+            //telemetry.addData("","");
 
-            double frontRightPower;
-            double frontLeftPower;
-            double backRightPower;
-            double backLeftPower;
+            double frontRightPower = 1;
+            double frontLeftPower = 1;
+            double backRightPower = 1;
+            double backLeftPower = 1;
 
-            double lsx = gamepad1.left_stick_x;     // desmos: X
-            double rsx = gamepad1.right_stick_x;    // desmos: Y
-            double lsy = gamepad1.left_stick_y;     // desmos: Z
+            double lsx = gamepad1.left_stick_x;
+            double rsx = gamepad1.right_stick_x;
+            double lsy = gamepad1.left_stick_y;
             //double rsy = gamepad1.right_stick_y;
 
-            // movement v1:
-            // - left stick for drive/turn
-            // - right stick for strafing
-            // (according to Curtis)
-            frontRightPower = -Range.clip(lsx + lsy + rsx, -.5, .5);
-            frontLeftPower = -Range.clip(rsx + lsx - lsy, -.5, .5);
-            backRightPower = Range.clip(-lsx - lsy + rsx, -.5, .5);
-            backLeftPower = -Range.clip(-lsx + lsy + rsx, -.5, .5);
-
-            //robot.LinActMotor.setPower(gamepad1.right_stick_y);
+            /*
+            frontRightPower = -Range.clip(lsx + lsy + rsx, -0.7, 0.7);
+            frontLeftPower = -Range.clip(rsx + lsx - lsy, -0.7, 0.7);
+            backRightPower = Range.clip(lsx - lsy - rsx, -0.7, 0.7);
+            backLeftPower = -Range.clip(lsx + lsy - rsx, -0.7, 0.7);
+             */
 
             robot.frontRightMotor.setPower(frontRightPower);
             robot.frontLeftMotor.setPower(frontLeftPower);
@@ -148,52 +149,7 @@ public class MSJOpMode extends LinearOpMode {
             telemetry.addData("Front Left Motor", "frontLeftMotor", frontLeftPower);
             telemetry.addData("Back Right Motor", "backRightMotor", backRightPower);
             telemetry.addData("Back Left Motor", "backLeftMotor", backLeftPower);
-
-            /*if (gamepad2.dpad_up) {
-                robot.armServo.setPosition(1);
-            } else if (gamepad2.dpad_down) {
-                robot.armServo.setPosition(0.2);
-            }*/
-
-            if (gamepad2.left_stick_y == 0)
-                robot.armMotor.setPower(-0.1);
-            else
-                robot.armMotor.setPower(0.3 * gamepad2.left_stick_y);
-
-            if (gamepad2.right_bumper) {
-                robot.clawServo.setPosition(0);
-            }
-
-            if (gamepad2.left_bumper) {
-                robot.clawServo.setPosition(0.5);
-            }
-
-            // "Macro" to raise the arm into position with one button press
-            if (gamepad2.a) {
-                macro();
-            }
-            if (gamepad2.dpad_up){
-                macroToggle = false; // Set the macro mode to up
-                macro();
-            }
-            if (gamepad2.dpad_down){
-                macroToggle = true;
-                macro();
-            }
-            /*
-            if (gamepad2.a){
-                if (count % 2 == 0) {
-                    robot.clawServo.setPosition(0.5);
-                    count++;
-                } else {
-                    robot.clawServo.setPosition(0);
-                    count++;
-                }
-            }
-            */
-
             telemetry.update();
-
         }
     }
 }
