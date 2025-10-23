@@ -41,11 +41,11 @@ public class RedInside1 extends LinearOpMode{
 
     static final double COUNTS_PER_MOTOR_REV = 537.7;    // eg: goBILDA Motor Encoder
     static final double DRIVE_GEAR_REDUCTION = 1.0;     // This is < 1.0 if geared UP
-    static final double WHEEL_DIAMETER_INCHES = 5.5;     // For figuring circumference
+    static final double WHEEL_DIAMETER_INCHES = 6;     // For figuring circumference
     static final double COUNTS_PER_INCH = (COUNTS_PER_MOTOR_REV * DRIVE_GEAR_REDUCTION) /
             (WHEEL_DIAMETER_INCHES * 3.141592653);
     static final double DRIVE_SPEED = 0.5;
-    static final double TURN_SPEED = 0.25;
+    static final double TURN_SPEED = 0.5;
     //public double duckLevel = 3;
     // public double sHubDistance = 3.0;
     NormalizedColorSensor colorSensor;
@@ -72,23 +72,23 @@ public class RedInside1 extends LinearOpMode{
         robot.backLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         robot.backRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        robot.armMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //robot.armMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         // robot.liftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         robot.frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         robot.frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         robot.backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         robot.backRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        robot.armMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //robot.armMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-
+        robot.frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         // Send telemetry message to indicate successful Encoder reset
         telemetry.addData("Path0", "Starting at %7d :%7d",
                 robot.frontLeftMotor.getCurrentPosition(),
                 robot.frontRightMotor.getCurrentPosition(),
                 robot.backLeftMotor.getCurrentPosition(),
-                robot.backRightMotor.getCurrentPosition(),
-                robot.armMotor.getCurrentPosition()
+                robot.backRightMotor.getCurrentPosition()
+                //robot.armMotor.getCurrentPosition()
         );
         telemetry.update();
 
@@ -100,16 +100,31 @@ public class RedInside1 extends LinearOpMode{
 
 
         // Drive forwards to get off wall
-        encoderDrive(DRIVE_SPEED, 10, 10, 10);
-        encoderStrafe(DRIVE_SPEED, 10, -10, 10);
-        encoderDrive(TURN_SPEED, 10, -10, 10);
+      /*  encoderDrive(DRIVE_SPEED, 5, 5, 10);
+        encoderStrafe(DRIVE_SPEED, 5, -5, 10);
+        encoderDrive(TURN_SPEED, 5, -5, 10);
+
+       */
         //Strafe right to park
 
+      /*  robot.frontLeftMotor.setPower(0.1);
+        robot.frontRightMotor.setPower(-0.1);
+        robot.backLeftMotor.setPower(-0.1);
+        robot.backRightMotor.setPower(-0.1);
+        sleep(1000);
+         robot.frontLeftMotor.setPower(0);
+         robot.frontRightMotor.setPower(0);
+         robot.backLeftMotor.setPower(0);
+         robot.backRightMotor.setPower(0);
 
+       */
+        encoderDrive(DRIVE_SPEED,-15,-15,10);
+
+       /*  encoderStrafe(DRIVE_SPEED, 5, -5, 10);
         telemetry.addData("Path", "Complete");
         telemetry.update();
 
-
+*/
     }
 
     /*
@@ -158,10 +173,10 @@ public class RedInside1 extends LinearOpMode{
 
             // reset the timeout time and start motion.
             runtime.reset();
-            robot.frontLeftMotor.setPower(Math.abs(speed));
-            robot.frontRightMotor.setPower(Math.abs(speed));
-            robot.backLeftMotor.setPower(Math.abs(speed));
-            robot.backRightMotor.setPower(Math.abs(speed));
+            robot.frontLeftMotor.setPower(0.5);
+            robot.frontRightMotor.setPower(0.5);
+            robot.backLeftMotor.setPower(0.5);
+            robot.backRightMotor.setPower(0.5);
 
             // keep looping while we are still active, and there is time left, and both motors are running.
             // Note: We use (isBusy() && isBusy()) in the loop test, which means that when EITHER motor hits
